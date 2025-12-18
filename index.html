@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Live2D Cubism 4 - Hiyori</title>
+
+  <!-- Cubism Core -->
+  <script src="./live2dcubismcore.min.js"></script>
+
+  <!-- PixiJS -->
+  <script src="https://cdn.jsdelivr.net/npm/pixi.js@6/dist/browser/pixi.min.js"></script>
+
+  <!-- Live2D Pixi Plugin -->
+  <script src="https://cdn.jsdelivr.net/npm/pixi-live2d-display/dist/cubism4.min.js"></script>
+
+  <style>
+    body {
+      margin: 0;
+      overflow: hidden;
+    }
+
+    #controls {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      z-index: 10;
+      background: rgba(0, 0, 0, 0.6);
+      padding: 10px;
+      border-radius: 6px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    #controls button,
+    #controls input {
+      width: 160px;
+      margin-bottom: 6px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div id="controls">
+    <!-- Motions reales -->
+    <button onclick="playMotion('Idle')">Idle</button>
+    <button onclick="playMotion('Tap')">Tap (Cabeza)</button>
+    <button onclick="playMotion('Flick')">Flick</button>
+    <button onclick="playMotion('FlickDown')">Flick Down</button>
+    <button onclick="playMotion('Tap@Body')">Tap Body</button>
+    <button onclick="playMotion('Flick@Body')">Flick Body</button>
+
+    <hr>
+
+    <input id="text" type="text" placeholder="Escribe algo">
+    <button onclick="hablar()">Hablar</button>
+  </div>
+
+  <div id="app"></div>
+
+  <script>
+    // PIXI debe ser global para pixi-live2d-display
+    window.PIXI = PIXI;
+
+    const app = new PIXI.Application({
+      width: 800,
+      height: 800,
+      backgroundColor: 0x1099bb
+    });
+
+    document.getElementById("app").appendChild(app.view);
+
+    let model;
+    let isTalking = false;
+    let talkEndTime = 0;
+    let t = 0;
+
+    PIXI.live2d.Live2DModel
+      .from("hiyori_free_en/runtime/hiyori_free_t08.model3.json")
+      .then(m => {
+        model = m;
+
+        model.anchor.set(0.5);
+        model.x = app.screen.width / 2;
+        model.y = app.screen.height / 2 + 100;
+        model.scale.set(0.25);
+
+        app.stage.addChild(model);
+
+        // Arranca en Idle
+        model.motion('Idle');
+
+        console.log('Modelo cargado correctamente');
+      });
+
+    // Reproducir motions EXACTOS del model3.json
+    function playMotion(name) {
+      if (!model) return;
+      model.motion(name, 0);
+    }
+
+    // LipSync simple basado en texto
+    function hablar() {
+      if (!model) return;
+
+      const text = document.getElementById('text').value.trim();
+      if (!text) return;
+
+      const duration = text.length * 90;
+      isTalking = true;
+      talkEndTime = performance.now() + duration;
+    }
+
+    // Ticker para mouth movement
+    app.ticker.add((delta) => {
+      if (!model) return;
+
+      if (isTalking) {
+        t += delta * 0.15;
+
+        const mouthValue =
+          Math.abs(Math.sin(t)) * 0.9;
+
+        model.internalModel.coreModel
+          .setParameterValueById(
+            'ParamMouthOpenY',
+            mouthValue
+          );
+
+        if (performance.now() > talkEndTime) {
+          isTalking = false;
+          model.internalModel.coreModel
+            .setParameterValueById(
+              'ParamMouthOpenY',
+              0
+            );
+        }
+      }
+    });
+  </script>
+
+</body>
+
+</html>

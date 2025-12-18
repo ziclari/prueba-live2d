@@ -1,0 +1,1 @@
+hiyori_free_en/runtime/hiyori_free_t08.model3.json

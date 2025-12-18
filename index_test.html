@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Live2D Kei - MotionSync</title>
+
+  <script src="./live2dcubismcore.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/pixi.js@6/dist/browser/pixi.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/pixi-live2d-display/dist/cubism4.min.js"></script>
+
+  <style>
+    body { margin: 0; overflow: hidden; }
+    #controls {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: rgba(0,0,0,0.6);
+      padding: 10px;
+      z-index: 10;
+    }
+    button {
+      width: 180px;
+      margin-bottom: 6px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div id="controls">
+    <button onclick="play(0)">Hablar EN</button>
+    <button onclick="play(1)">Hablar JP</button>
+    <button onclick="play(2)">Hablar KO</button>
+    <button onclick="play(3)">Hablar ZH</button>
+  </div>
+
+  <div id="app"></div>
+
+  <script>
+    window.PIXI = PIXI;
+
+    const app = new PIXI.Application({
+      width: 600,
+      height: 800,
+      backgroundColor: 0x222222
+    });
+
+    document.getElementById("app").appendChild(app.view);
+
+    let model;
+
+    PIXI.live2d.Live2DModel
+      .from("kei_vowels_pro/runtime/kei_vowels_pro.model3.json")
+      .then(m => {
+        model = m;
+
+        model.anchor.set(0.5);
+        model.x = app.screen.width / 2;
+        model.y = app.screen.height / 2;
+        model.scale.set(0.3);
+
+        app.stage.addChild(model);
+      });
+
+    function play(index) {
+      if (!model) return;
+
+      // Grupo de motions es ""
+      model.motion("", index);
+    }
+  </script>
+
+</body>
+</html>
